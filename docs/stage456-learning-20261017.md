@@ -51,3 +51,15 @@ Stage 6의 잘못된 BJT 퀘스트 제목을 FET 주제로 수정했습니다. �
 - 캐릭터 에셋 검증과 TypeScript/Vite 빌드 통과. 실제 학생 계정으로 새 문항을 제출하는 검증은 운영 시트 입력 및 서버 업데이트 이후 가능합니다.
 
 복구 시 이 콘텐츠 적용 커밋을 revert하여 Pages를 다시 배포합니다. Apps Script는 배포 관리에서 기존 버전을 다시 선택하고, 시트는 별도 백업본으로 복원합니다. 게임 기록이나 PIN을 초기화할 필요는 없습니다.
+
+## 새 배포 URL 연결 — 2026-10-17 08:46 KST
+
+사용자가 제공한 새 웹 앱 URL로 프런트엔드 연결을 변경했습니다.
+
+`https://script.google.com/macros/s/AKfycbwI2uesTzwjRhwjRs2gmQYpy_55vZMLQlQF0X1YiYcv7G5V8XZ5LDgCAMEWSLkNc7RR/exec`
+
+공개 GET 응답에서 `ok: true`, `release: v25-stage456-learning-20261017`, `apiVersion: 25`, `item_schema: 3`, `translationStages: [1,2,3,4,5,6]`을 확인했습니다. 응답 당시 Stage 1–3만 공개되어 있으며 Stage 4–6은 잠금 상태입니다. 관문 공개 설정과 학생 기록은 이번 URL 변경에서 수정하지 않았습니다. 문제 행과 실제 답안 제출은 인증이 필요한 별도 검증 범위입니다.
+
+URL 변경 전 프런트엔드 복구 기준: `7d6ce3d188a3e93a09a2174779001a2af1988d53`. 이후 서버 업데이트는 이 새 배포를 편집해 같은 URL을 유지할 수 있습니다.
+
+같은 배포에서 Stage 4·5의 월드 라벨을 `실험 과제 · 없음`으로 간소화했습니다. 일반 퀴즈만으로 클리어하는 조건은 유지합니다.

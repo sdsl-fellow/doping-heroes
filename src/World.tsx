@@ -128,7 +128,7 @@ export function World({rootAccount,releasedStages,translationStages,character,na
     });
     if(area!=='stage-6'){
      this.experimentTable(experiment.x,experiment.y);
-     this.add.text(experiment.x,experiment.y-108,index===1||index===2?'실험 과제':index===3||index===4?'실험 과제 · 클리어에 필요 없음':'실험 과제 · 준비 중',{fontSize:'16px',color:'#fff0bc',backgroundColor:'#203e49ee',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
+     this.add.text(experiment.x,experiment.y-108,index===1||index===2?'실험 과제':index===3||index===4?'실험 과제 · 없음':'실험 과제 · 준비 중',{fontSize:'16px',color:'#fff0bc',backgroundColor:'#203e49ee',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
      this.add.zone(experiment.x,experiment.y-45,120,100).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',()=>{if(!live.current.active||this.busy)return;if(index===1||index===2)this.go(experiment.x,experiment.y,-4);else live.current.onError(index===3||index===4?'이 스테이지는 일반 퀴즈를 모두 완료하면 클리어됩니다.':'이 스테이지의 실험 과제는 준비 중입니다.');});
     }
    }
