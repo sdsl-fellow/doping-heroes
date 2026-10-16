@@ -15,10 +15,10 @@ import {weeklyQuests} from './adventure';
 import {mapInfo,stageIndex,stageDefinitions,gatewayLocations,arrivalPoint,stageUnlocked} from './maps.mjs';
 import type {Save} from './save';
 import {npcLocations,adventureLocations,route,walkable,routeToGateway,stageBookPoint} from './navigation.mjs';
-import {stage1ReadingSources} from './stage1-reading';
-import {stage3ReadingSources} from './stage3-reading';
-export function World({rootAccount,releasedStages,stage2TranslationReady,stage3TranslationReady,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError}:{rootAccount:boolean;releasedStages:boolean[];stage2TranslationReady:boolean;stage3TranslationReady:boolean;character:Character;name:string;completed:number[];area:Save['area'];arrival:number|null;destination:number|null;active:boolean;onBook:()=>void;onTranslation:()=>void;onExperiment:()=>void;onMiniGame:()=>void;onBusy:(busy:boolean)=>void;onTravel:()=>void;onReleaseStage:(index:number)=>void;onRequestRelock:(index:number)=>void;onEnterStage:(index:number)=>void;onTalk:(i:number)=>void;onPosition:(x:number,y:number)=>void;onError:(text:string)=>void}){
- const root=useRef<HTMLDivElement>(null),live=useRef({rootAccount,releasedStages,stage2TranslationReady,stage3TranslationReady,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError});live.current={rootAccount,releasedStages,stage2TranslationReady,stage3TranslationReady,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError};
+import {readingSourceIds} from './reading-sources.mjs';
+import {translationAvailable} from './translation-availability.mjs';
+export function World({rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError}:{rootAccount:boolean;releasedStages:boolean[];translationStages:number[];character:Character;name:string;completed:number[];area:Save['area'];arrival:number|null;destination:number|null;active:boolean;onBook:()=>void;onTranslation:()=>void;onExperiment:()=>void;onMiniGame:()=>void;onBusy:(busy:boolean)=>void;onTravel:()=>void;onReleaseStage:(index:number)=>void;onRequestRelock:(index:number)=>void;onEnterStage:(index:number)=>void;onTalk:(i:number)=>void;onPosition:(x:number,y:number)=>void;onError:(text:string)=>void}){
+ const root=useRef<HTMLDivElement>(null),live=useRef({rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError});live.current={rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError};
  useEffect(()=>{
  if(!root.current)return;let disposed=false;const info=mapInfo(area),index=stageIndex(area),stage=index>=0?stageDefinitions[index]:null;const places=area==='adventure'?gatewayLocations:stage?[info.npc!]:npcLocations;const names=stage?[weeklyQuests.find(q=>q.id===stage.questId)!.name]:['길잡이 Dr. 실리콘','상인 엔','결정 동굴 안내자'];const passable=(x:number,y:number)=>walkable(x,y,area)&&(area!=='village'||y<825);const spawn=arrivalPoint(area,arrival);
  const interact=(i:number)=>{if(area==='village'&&i===2)return;area==='adventure'?live.current.onEnterStage(i):live.current.onTalk(stage?stage.questId:i);};
@@ -80,7 +80,7 @@ export function World({rootAccount,releasedStages,stage2TranslationReady,stage3T
     sign(645,point.y-24,'← 책 읽기');
     sign(895,point.y-24,'번역 퀴즈 →');
     sign(stageProps[index].experimentSign.x,stageProps[index].experimentSign.y,'실험 과제\n↓');
-    const books=index===0?stage1ReadingSources.length:index===2?stage3ReadingSources.length:1;
+    const books=readingSourceIds(index).length;
     this.book=this.add.image(point.x,point.y+8,books>1?'book-table-two':'book-table-one').setOrigin(.5,1).setDisplaySize(124,114).setDepth(point.y-1);
     if(books===3){
      // A third volume sits in front of the two existing spines, inside the bookends.
@@ -113,14 +113,14 @@ export function World({rootAccount,releasedStages,stage2TranslationReady,stage3T
    }
    if(stage&&area!=='stage-1'){
     const {pc,experiment}=stageProps[index];
-    if(index===1||index===2)this.translationLabel=this.translationPc(pc.x,pc.y,(index===1?live.current.stage2TranslationReady:live.current.stage3TranslationReady)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
+    if(index>=1&&index<=5)this.translationLabel=this.translationPc(pc.x,pc.y,translationAvailable(area,live.current.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
     else{
     this.add.ellipse(pc.x,pc.y+4,70,20,0x8cdee4,.22).setDepth(pc.y-1);
     this.add.image(pc.x,pc.y+8,'translation-pc').setOrigin(.5,1).setDisplaySize(104,104).setDepth(pc.y);
-    this.translationLabel=this.add.text(pc.x,pc.y-142,index===1&&live.current.stage2TranslationReady?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중',{fontSize:'16px',color:'#f8edbb',backgroundColor:'#183e49ee',align:'center',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
+    this.translationLabel=this.add.text(pc.x,pc.y-142,'원서 번역 퀴즈 · 준비 중',{fontSize:'16px',color:'#f8edbb',backgroundColor:'#183e49ee',align:'center',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
     }
     this.add.zone(pc.x,pc.y-42,120,112).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',()=>{if(!live.current.active||this.busy)return;
-     if(!(index===1&&live.current.stage2TranslationReady)&&!(index===2&&live.current.stage3TranslationReady)){live.current.onError('이 스테이지의 원서 번역 퀴즈는 준비 중입니다.');return;}
+     if(!translationAvailable(area,live.current.translationStages)){live.current.onError('이 스테이지의 원서 번역 퀴즈는 준비 중입니다.');return;}
      if(!this.player)return;
      const approach=stageProps[index].pcApproach;
      if(Math.hypot(this.player.x-approach.x,this.player.y-approach.y)<42){this.path=[];this.pending=null;this.destination?.setVisible(false);live.current.onTranslation();}
@@ -128,8 +128,8 @@ export function World({rootAccount,releasedStages,stage2TranslationReady,stage3T
     });
     if(area!=='stage-6'){
      this.experimentTable(experiment.x,experiment.y);
-     this.add.text(experiment.x,experiment.y-108,index===1||index===2?'실험 과제':'실험 과제 · 준비 중',{fontSize:'16px',color:'#fff0bc',backgroundColor:'#203e49ee',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
-     this.add.zone(experiment.x,experiment.y-45,120,100).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',()=>{if(!live.current.active||this.busy)return;if(index===1||index===2)this.go(experiment.x,experiment.y,-4);else live.current.onError('이 스테이지의 실험 과제는 준비 중입니다.');});
+     this.add.text(experiment.x,experiment.y-108,index===1||index===2?'실험 과제':index===3||index===4?'실험 과제 · 클리어에 필요 없음':'실험 과제 · 준비 중',{fontSize:'16px',color:'#fff0bc',backgroundColor:'#203e49ee',padding:{x:10,y:7}}).setOrigin(.5).setDepth(1500);
+     this.add.zone(experiment.x,experiment.y-45,120,100).setInteractive({useHandCursor:true}).setDepth(1601).on('pointerdown',()=>{if(!live.current.active||this.busy)return;if(index===1||index===2)this.go(experiment.x,experiment.y,-4);else live.current.onError(index===3||index===4?'이 스테이지는 일반 퀴즈를 모두 완료하면 클리어됩니다.':'이 스테이지의 실험 과제는 준비 중입니다.');});
     }
    }
    if(area==='stage-6'){const p=FET_GAME_POINT;
@@ -228,7 +228,7 @@ export function World({rootAccount,releasedStages,stage2TranslationReady,stage3T
    if(next!==this.skinKey){this.skinKey=next;const token=++this.generation;this.sprite(props.character,'player-'+token,this.player?.x??spawn.x,this.player?.y??spawn.y).then(sprite=>{if(!sprite)return;if(token!==this.generation){sprite.destroy();return;}const entering=!this.player;this.player?.destroy();this.player=sprite.setDepth(playerDepth(area,sprite.y));if(entering&&area==='adventure'){if(destination!==null){this.path=routeToGateway(sprite.x,sprite.y,destination);this.pending=null;}else if(arrival===null)this.go(768,330,null);}this.cameras.main.startFollow(sprite,true,.12,.12);if(!this.label)this.label=this.add.text(0,0,'',{fontSize:'17px',color:'#fff9e4',backgroundColor:'#223644bb',padding:{x:7,y:3}}).setOrigin(.5);}).catch(e=>props.onError(e.message));}
    if(!this.player)return;const tutorialDone=[0,1,2].every(id=>props.completed.includes(id));this.speech?.setVisible(tutorialDone);if(area==='village')this.markers[0]?.setVisible(!tutorialDone);this.markers.forEach((m,i)=>m.setText(area==='adventure'?(!props.releasedStages[i]?'🔐 ':props.completed.includes(stageDefinitions[i].questId)?'✓ ':stageUnlocked(props.completed,i)?'':'🔒 ')+`Stage ${i+1}.\n${stageDefinitions[i].name}`:stage?(props.completed.includes(stage.questId)?'✓':'!'):i===0?([0,1,2].every(q=>props.completed.includes(q))?'✓':'!'):i===1?'$':'◈'));
    this.label?.setPosition(this.player.x,this.player.y-108).setText(props.name).setDepth(1600);
-   if((area==='stage-2'||area==='stage-3')&&this.translationLabel){const translationText=(area==='stage-2'?props.stage2TranslationReady:props.stage3TranslationReady)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중';if(this.translationLabel.text!==translationText)this.translationLabel.setText(translationText);}
+   if(stage&&this.translationLabel){const translationText=translationAvailable(area,props.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중';if(this.translationLabel.text!==translationText)this.translationLabel.setText(translationText);}
    if(this.busy)return;
    if(!props.active){this.path=[];this.pending=null;this.touch={x:0,y:0};this.keys&&Object.values(this.keys).forEach(k=>k.reset());this.player.setFrame(this.dir*9);this.destination?.setVisible(false);return;}
    const k=this.keys;if(!k)return;let dx=Number(k.D.isDown||k.RIGHT.isDown)-Number(k.A.isDown||k.LEFT.isDown)+this.touch.x,dy=Number(k.S.isDown||k.DOWN.isDown)-Number(k.W.isDown||k.UP.isDown)+this.touch.y;

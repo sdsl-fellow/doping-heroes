@@ -7,6 +7,7 @@ import {grantBookReward,bookDose} from '../src/economy.mjs';
 import {bookSources} from '../src/book-progress.mjs';
 import {toStoredSave,fromStoredSave} from '../src/completion-save.mjs';
 import {bank} from './fixtures/translation-bank.mjs';
+import {translationAvailable} from '../src/translation-availability.mjs';
 
 const plain=v=>JSON.parse(JSON.stringify(v));
 const server=fs.readFileSync('google-apps-script/Code_v25_Stage2.gs','utf8');
@@ -23,7 +24,7 @@ test('translation panel mounts the quiz for released Stage 3 and keeps unavailab
  const code=ts.transpileModule('result = ('+expression+');',{compilerOptions:{jsx:ts.JsxEmit.React}}).outputText;
  const mounted=(area,ready=true,panel='translation')=>{
   const quiz=()=>{};
-  const context={area,panel,stage2TranslationReady:ready,stage3TranslationReady:ready,TranslationQuiz:quiz,requestTranslation(){},setTranslationBusy(){},React:{createElement:type=>({type})}};
+  const context={area,panel,translationAvailable,translationStages:ready?[1,2,3]:[1],TranslationQuiz:quiz,requestTranslation(){},setTranslationBusy(){},React:{createElement:type=>({type})}};
   vm.runInNewContext(code,context);return context.result?.type===quiz;
  };
  assert.equal(mounted('stage-3'),true);
@@ -67,7 +68,7 @@ test('Stage 3 translation validates its own tab and excludes unsupported stages'
  let tab;
  c.learningRows_=name=>{tab=name;return bank.map(q=>({...q,stage:3}));};
  assert.equal(c.translationReadBank_(3).length,bank.length);assert.equal(tab,'Translation_03');
- assert.throws(()=>c.translationReadBank_(4),/지원하지/);
+ assert.throws(()=>c.translationReadBank_(7),/지원하지/);
  c.learningRows_=()=>bank;assert.equal(c.translationReadBank_(3).length,0);
 });
 test('Stage 3 translation rewards persist once and keep PIN fields intact',()=>{

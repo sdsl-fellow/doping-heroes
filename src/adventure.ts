@@ -2,6 +2,7 @@ import {shopCatalog} from './catalog.mjs';
 import {stageForQuest} from './maps.mjs';
 import {stageDose} from './progression.mjs';
 const topicUpdates:Record<number,{name:string;title:string;question:string;options:string[];answer:number;explanation:string}>={
+ 13:{name:'정글의 모스',title:'전계로 여는 길',question:'MOS 구조에서 절연막을 사이에 둔 게이트 전압의 주요 역할은?',options:['표면의 전하 분포를 조절한다','Si 원자핵을 제거한다','항상 게이트에 큰 직류를 흘린다'],answer:0,explanation:'게이트 전계는 반도체 표면의 축적·공핍·반전 상태를 조절합니다. 이상적인 절연막에는 직류가 흐르지 않습니다.'},
  6:{name:'도시의 게이티',title:'채널을 감싸는 게이트',question:'GAA 트랜지스터에서 게이트가 채널을 둘러싸도록 설계하는 주된 목적은?',options:['채널에 대한 전기적 제어 향상','게이트 절연막 제거','모든 누설 전류를 완전히 없애기'],answer:0,explanation:'게이트가 채널을 여러 방향에서 제어하면 단채널 효과를 억제하는 데 유리합니다. 실제 소자에서는 누설과 공정 한계도 함께 고려합니다.'},
  9:{name:'기억의 메모',title:'전원 너머의 기억',question:'전원이 꺼져도 저장된 정보를 유지하도록 설계된 메모리는?',options:['DRAM','SRAM','Flash'],answer:2,explanation:'Flash는 비휘발성 메모리입니다. SRAM과 DRAM은 정보를 유지하려면 전원이 필요합니다. 비휘발성 메모리도 보존 시간과 내구성에 한계가 있습니다.'},
  11:{name:'빛의 포토',title:'빛을 전류로',question:'포토다이오드에서 흡수된 빛이 전류 신호를 만드는 데 이용되는 과정은?',options:['광흡수에 따른 전자·정공 생성','원자핵의 분열','기판의 기계적 회전'],answer:0,explanation:'반도체가 적절한 에너지의 광자를 흡수하면 전자·정공 쌍이 생성될 수 있습니다. 생성된 캐리어를 수집하여 광신호를 전기신호로 바꿉니다.'},
