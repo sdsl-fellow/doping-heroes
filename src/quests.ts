@@ -56,7 +56,7 @@ export const quests = [
     ],
     "answer": 1,
     "explanation": "MOSFET은 전압으로 전류의 흐름을 조절하는 소자입니다. 오늘날 컴퓨터와 스마트폰에 들어가는 수많은 트랜지스터의 기본이 됩니다.",
-    "reward": "새 p형 시료 · Nᴀ = 10¹⁵ cm⁻³",
-    "dopant": "B"
+    "reward": "n형 시료 · Nᴅ = 10¹⁵ cm⁻³",
+    "dopant": "P"
   }
 ];

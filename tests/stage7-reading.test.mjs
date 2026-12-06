@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import * as jsx from 'react/jsx-runtime';
+import {renderToStaticMarkup} from 'react-dom/server';
+import * as books from '../src/book-progress.mjs';
+import * as economy from '../src/economy.mjs';
+import * as progression from '../src/progression.mjs';
+import * as maps from '../src/maps.mjs';
+import * as catalog from '../src/catalog.mjs';
+import {readingSourceIds} from '../src/reading-sources.mjs';
+import {toStoredSave,fromStoredSave} from '../src/completion-save.mjs';
+
+const plain=value=>JSON.parse(JSON.stringify(value));
+function modules(react={}){
+ const cache=new Map(),dependencies={react,'react/jsx-runtime':jsx,'./book-progress.mjs':books,'./economy.mjs':economy,'./progression.mjs':progression,'./maps.mjs':maps,'./catalog.mjs':catalog};
+ const load=name=>{
+  if(cache.has(name))return cache.get(name);
+  const exports={},file=`src/${name}.${name==='StageBook'?'tsx':'ts'}`;
+  cache.set(name,exports);
+  const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+  vm.runInNewContext(code,{exports,require:specifier=>dependencies[specifier]??load(specifier.slice(2))},{filename:file});
+  return exports;
+ };
+ return load;
+}
+const sources=plain(modules()('stage7-reading').stage7ReadingSources);
+const initial=()=>({completed:[0,1,2,...maps.stageDefinitions.slice(0,6).map(s=>s.questId)],puzzle_completed:[],readBooks:[],purchased:[],doping:1e17,coins:30,type:'n',area:'stage-7'});
+
+test('Stage 7 reading inventory and map books match three complete BJT sources',()=>{
+ assert.deepEqual(sources.map(s=>s.id),readingSourceIds(6));
+ assert.deepEqual(sources.map(s=>s.pages.length),[8,8,8]);
+ assert.ok(sources.every(s=>s.stage===7&&s.pages.every(p=>p.title.trim()&&p.text.trim()&&p.note.includes('PDF ')&&p.label===s.label)));
+ const {lecturePages}=modules()('StageBook');
+ assert.deepEqual(plain(lecturePages[6]),sources.flatMap(s=>s.pages));
+ assert.match(lecturePages[7][0].note,/추후/);
+});
+
+test('Stage 7 book selection, all pages and completion callbacks use the selected source',()=>{
+ let cursor=0;
+ const state=[],completed=[];
+ const useState=initialValue=>{const i=cursor++;if(!(i in state))state[i]=initialValue;return [state[i],value=>{state[i]=typeof value==='function'?value(state[i]):value;}];};
+ const {StageBook}=modules({useState})('StageBook');
+ let save=initial();
+ const render=()=>{cursor=0;return StageBook({stage:6,save,rewardsReady:true,onComplete:id=>{completed.push(id);save=economy.grantBookReward(save,6,()=>0,id);}});};
+ const nodes=tree=>!tree||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(nodes):[tree,...nodes(tree.props?.children)];
+ const button=(tree,label)=>nodes(tree).find(n=>n.type==='button'&&renderToStaticMarkup(n).includes(label));
+ let subscriptSeen=false;
+ for(const source of sources){
+  button(render(),source.label).props.onClick();
+  for(let page=0;page<8;page++){
+   const tree=render(),html=renderToStaticMarkup(tree);
+   assert.ok(html.includes(`${page+1} / 8`));
+   assert.ok(!html.includes('임시 내용'));
+   assert.equal(button(tree,'이전 장').props.disabled,page===0);
+   assert.equal(button(tree,'다음 장').props.disabled,page===7);
+   subscriptSeen||=/<sub>[^<]+<\/sub>/.test(html);
+   if(page<7){assert.equal(button(tree,'완독하기'),undefined);button(tree,'다음 장').props.onClick();}
+   else button(tree,'완독하기').props.onClick();
+  }
+  assert.match(renderToStaticMarkup(render()),/완독 완료/);
+  button(render(),'자료 목차').props.onClick();
+ }
+ assert.equal(subscriptSeen,true);
+ assert.deepEqual(completed,sources.map(s=>s.id));
+ assert.equal((renderToStaticMarkup(render()).match(/완독 ✓/g)??[]).length,3);
+});
+
+test('Stage 7 source rewards survive current server normalization and cannot repeat',()=>{
+ const c=vm.createContext({});vm.runInContext(fs.readFileSync('google-apps-script/Code_v25_Stage2.gs','utf8'),c);
+ let save=initial();
+ for(const source of [sources[1],sources[0],sources[2]]){
+  const before=save;
+  save=economy.grantBookReward(save,6,()=>0,source.id);
+  assert.ok(Math.abs((save.doping-before.doping)/economy.bookDose(6)-1)<1e-12);
+  const stored=plain(c.normalizeSave_(toStoredSave(save),'22221111','테스트'));
+  save=fromStoredSave(stored);
+  assert.equal(economy.grantBookReward(save,6,()=>0,source.id),save);
+ }
+ assert.deepEqual([...books.bookSources(save)].sort(),sources.map(s=>s.id));
+ assert.equal(save.coins,30);
+ assert.equal(save.type,'n');
+ assert.equal(economy.grantBookReward(save,6,()=>0,'STAGE-7-BOOK-4'),save);
+ const locked={...initial(),completed:[0,1,2]};
+ assert.equal(economy.grantBookReward(locked,6,()=>0,sources[0].id),locked);
+});
+
+test('all built-in quest dopants default to P and Stage 7 has the BJT quest label',()=>{
+ const load=modules(),{weeklyQuests}=load('adventure'),{quests}=load('quests');
+ assert.ok([...quests,...weeklyQuests].every(q=>q.dopant==='P'));
+ const stage7=weeklyQuests.find(q=>q.id===maps.stageDefinitions[6].questId);
+ assert.equal(stage7.week,7);
+ assert.equal(stage7.title,'세 개의 단자');
+ assert.equal(stage7.region,'BJT 오션');
+});

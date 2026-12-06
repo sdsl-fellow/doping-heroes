@@ -2,6 +2,7 @@ import {shopCatalog} from './catalog.mjs';
 import {stageForQuest} from './maps.mjs';
 import {stageDose} from './progression.mjs';
 const topicUpdates:Record<number,{name:string;title:string;question:string;options:string[];answer:number;explanation:string}>={
+ 10:{name:'바다의 바이',title:'세 개의 단자',question:'BJT의 세 단자 이름은?',options:['게이트·소스·드레인','애노드·캐소드·기판','이미터·베이스·컬렉터'],answer:2,explanation:'BJT는 이미터, 베이스, 컬렉터로 이루어집니다. 전자와 정공 두 종류 캐리어가 동작에 관여합니다.'},
  13:{name:'정글의 모스',title:'전계로 여는 길',question:'MOS 구조에서 절연막을 사이에 둔 게이트 전압의 주요 역할은?',options:['표면의 전하 분포를 조절한다','Si 원자핵을 제거한다','항상 게이트에 큰 직류를 흘린다'],answer:0,explanation:'게이트 전계는 반도체 표면의 축적·공핍·반전 상태를 조절합니다. 이상적인 절연막에는 직류가 흐르지 않습니다.'},
  6:{name:'도시의 게이티',title:'채널을 감싸는 게이트',question:'GAA 트랜지스터에서 게이트가 채널을 둘러싸도록 설계하는 주된 목적은?',options:['채널에 대한 전기적 제어 향상','게이트 절연막 제거','모든 누설 전류를 완전히 없애기'],answer:0,explanation:'게이트가 채널을 여러 방향에서 제어하면 단채널 효과를 억제하는 데 유리합니다. 실제 소자에서는 누설과 공정 한계도 함께 고려합니다.'},
  9:{name:'기억의 메모',title:'전원 너머의 기억',question:'전원이 꺼져도 저장된 정보를 유지하도록 설계된 메모리는?',options:['DRAM','SRAM','Flash'],answer:2,explanation:'Flash는 비휘발성 메모리입니다. SRAM과 DRAM은 정보를 유지하려면 전원이 필요합니다. 비휘발성 메모리도 보존 시간과 내구성에 한계가 있습니다.'},
@@ -26,7 +27,7 @@ export const weeklyQuests=[
  const stage=stageForQuest(i+3)!,topic=topicUpdates[i+3];
  // Theme labels are independent of the legacy practice questions. Lecture and
  // quiz content for Stages 7–12 will be authored separately in the content sheet.
- return {...q,...topic,name:stage.npcName??(i+3===13?'정글의 모스':i+3===10?'바다의 바이':(topic?.name??q.name)),title:stage.questTitle??topic?.title??q.title,region:stage.name,week:stage.index+1,id:i+3,dose:stageDose(stage.index),coins:30,options:topic?.options??q.options,dopant:i%2?'B':'P'};
+ return {...q,...topic,name:stage.npcName??(i+3===13?'정글의 모스':i+3===10?'바다의 바이':(topic?.name??q.name)),title:stage.questTitle??topic?.title??q.title,region:stage.name,week:stage.index+1,id:i+3,dose:stageDose(stage.index),coins:30,options:topic?.options??q.options,dopant:'P'};
 });
 
 export const shopItems=shopCatalog;
