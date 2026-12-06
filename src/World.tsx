@@ -113,7 +113,7 @@ export function World({rootAccount,releasedStages,translationStages,character,na
    }
    if(stage&&area!=='stage-1'){
     const {pc,experiment}=stageProps[index];
-    if(index>=1&&index<=5)this.translationLabel=this.translationPc(pc.x,pc.y,translationAvailable(area,live.current.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
+    if(index>=1&&index<=6)this.translationLabel=this.translationPc(pc.x,pc.y,translationAvailable(area,live.current.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
     else{
     this.add.ellipse(pc.x,pc.y+4,70,20,0x8cdee4,.22).setDepth(pc.y-1);
     this.add.image(pc.x,pc.y+8,'translation-pc').setOrigin(.5,1).setDisplaySize(104,104).setDepth(pc.y);

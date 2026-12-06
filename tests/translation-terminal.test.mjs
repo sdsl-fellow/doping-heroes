@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {route,walkable} from '../src/navigation.mjs';
+import {stageProps} from '../src/stage-props.mjs';
+import {translationAvailable} from '../src/translation-availability.mjs';
 
 test('Stage 1 and Stage 2 PC approaches are reachable on extended paths',()=>{
  assert.equal(walkable(1080,485,'stage-1'),true);
@@ -34,4 +36,22 @@ test('PC click walks without auto-opening; a second nearby click opens',()=>{
  assert.equal(source.includes('props.onTranslation()'),false);
  const talk=source.slice(source.indexOf("this.game.events.on('talk'"),source.indexOf('  readBook()'));
  assert.equal(talk.includes('live.current.onTranslation()'),false);
+});
+
+test('Stage 7 PC follows live server support and opens only after reaching the terminal',()=>{
+ const source=readFileSync(new URL('../src/World.tsx',import.meta.url),'utf8');
+ const start=source.indexOf('this.add.zone(pc.x,pc.y-42,120,112)');
+ const handler=source.slice(start).match(/on\('pointerdown',\(\)=>\{([\s\S]*?)\}\);/)[1];
+ let opened=0;const messages=[];
+ const live={current:{active:true,translationStages:[1,2,3,4,5,6],onTranslation:()=>opened++,onError:message=>messages.push(message)}};
+ const scene={busy:false,player:{x:768,y:210},path:[],pending:null,go(x,y,pending){this.target={x,y};this.pending=pending;},destination:{setVisible(){}}};
+ const click=new Function('live','translationAvailable','area','stageProps','index',handler);
+ click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
+ assert.equal(opened,0);assert.match(messages.at(-1),/준비 중/);assert.equal(scene.target,undefined);
+ live.current.translationStages.push(7);
+ click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
+ assert.equal(opened,0);assert.deepEqual(scene.target,stageProps[6].pcApproach);
+ scene.player=scene.target;
+ click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
+ assert.equal(opened,1);
 });

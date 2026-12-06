@@ -68,7 +68,7 @@ test('Stage 3 translation validates its own tab and excludes unsupported stages'
  let tab;
  c.learningRows_=name=>{tab=name;return bank.map(q=>({...q,stage:3}));};
  assert.equal(c.translationReadBank_(3).length,bank.length);assert.equal(tab,'Translation_03');
- assert.throws(()=>c.translationReadBank_(7),/지원하지/);
+ assert.throws(()=>c.translationReadBank_(8),/지원하지/);
  c.learningRows_=()=>bank;assert.equal(c.translationReadBank_(3).length,0);
 });
 test('Stage 3 translation rewards persist once and keep PIN fields intact',()=>{

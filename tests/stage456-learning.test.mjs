@@ -60,14 +60,16 @@ test('Stage 4–5 clear and unlock the next stage without an experiment; FET sti
 
 test('new translation panels follow deployed server capabilities and PCs are reachable',()=>{
  assert.deepEqual(supportedTranslationStages({apiVersion:25,translationStages:[1,2,3]}),[1,2,3]);
- const stages=supportedTranslationStages({apiVersion:25,translationStages:[1,2,3,4,5,6,7,4,'5']});
- assert.deepEqual(stages,[1,2,3,4,5,6]);
- assert.equal(translationAvailable('stage-7',stages),false);
+ const stages=supportedTranslationStages({apiVersion:25,translationStages:[1,2,3,4,5,6,7,8,4,'5']});
+ assert.deepEqual(stages,[1,2,3,4,5,6,7]);
+ assert.equal(translationAvailable('stage-7',stages),true);
+ assert.equal(translationAvailable('stage-8',stages),false);
+ assert.equal(translationAvailable('stage-7',supportedTranslationStages({apiVersion:25,translationStages:[1,2,3,4,5,6]})),false);
  const source=fs.readFileSync('src/main.tsx','utf8'),tree=ts.createSourceFile('main.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  let expression;function visit(node){if(ts.isJsxExpression(node)&&node.expression?.getText(tree).startsWith("panel==='translation'&&"))expression=node.expression.getText(tree);ts.forEachChild(node,visit);}visit(tree);
  assert.ok(expression);
  const code=ts.transpileModule('result=('+expression+');',{compilerOptions:{jsx:ts.JsxEmit.React}}).outputText;
- for(const number of [4,5,6]){
+ for(const number of [4,5,6,7]){
   const quiz=()=>{},context={panel:'translation',area:`stage-${number}`,translationStages:stages,translationAvailable,TranslationQuiz:quiz,requestTranslation(){},setTranslationBusy(){},React:{createElement:type=>({type})}};
   vm.runInNewContext(code,context);assert.equal(context.result.type,quiz);
   context.translationStages=[1,2,3];vm.runInNewContext(code,context);assert.equal(context.result,false);
@@ -77,7 +79,7 @@ test('new translation panels follow deployed server capabilities and PCs are rea
  }
 });
 
-for(const stage of [4,5,6])test(`Stage ${stage} translations use their own bank, preserve PIN and pay a solved ID only once`,()=>{
+for(const stage of [4,5,6,7])test(`Stage ${stage} translations use their own bank, preserve PIN and pay a solved ID only once`,()=>{
  const c=app(),stageBank=bank.map((q,i)=>({...q,questionId:`STAGE-${stage}-FIXTURE-${i}`,stage}));
  let tab;c.learningRows_=name=>{tab=name;return stageBank;};
  assert.equal(c.translationReadBank_(stage).length,bank.length);assert.equal(tab,`Translation_0${stage}`);
@@ -111,5 +113,33 @@ test('Stage 4–6 setup reads six banks and clears all supported translation cac
  const result=c.setupStage456Learning();
  assert.deepEqual(read,['quiz-4','translation-4','quiz-5','translation-5','quiz-6','translation-6']);
  assert.match(result,/Stage 6 일반 5개·번역 30개/);
- for(const stage of [1,2,3,4,5,6])assert.ok(removed.includes('translation-bank-v16:content:'+stage));
+ for(const stage of [1,2,3,4,5,6,7])assert.ok(removed.includes('translation-bank-v16:content:'+stage));
+});
+
+test('Stage 7 setup validates private banks and clears its caches without writing any sheet',()=>{
+ const c=app(),removed=[],reads=[];
+ c.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'content'})};
+ c.CacheService={getScriptCache:()=>({remove:key=>removed.push(key)})};
+ c.learningQuizBank_=stage=>{reads.push(['quiz',stage]);return Array(5).fill({});};
+ c.translationReadBank_=stage=>{reads.push(['translation',stage]);return Array(30).fill({});};
+ assert.match(c.setupStage7Learning(),/Stage 7 일반 5개·번역 30개/);
+ assert.deepEqual(reads,[['quiz',7],['translation',7]]);
+ assert.ok(removed.includes('translation-bank-v16:content:7'));
+ assert.ok(removed.includes('learning-v25-fet6:content:quiz-7'));
+ c.translationReadBank_=()=>[];
+ assert.throws(()=>c.setupStage7Learning(),/Translation_07/);
+ c.learningQuizBank_=()=>[];
+ assert.throws(()=>c.setupStage7Learning(),/Quiz_07/);
+});
+
+test('server advertises Stage 7 support while Stage 8 and invalid areas remain unsupported',()=>{
+ const c=app();
+ c.jsonOutput_=value=>value;c.readStages_=()=>Array(12).fill(false);c.koreaTimestamp_=()=> '2026-12-06T23:00:00+09:00';
+ const response=c.doGet();
+ assert.equal(response.release,'v25-stage7-learning-20261206');
+ assert.deepEqual(plain(response.translationStages),[1,2,3,4,5,6,7]);
+ assert.deepEqual(supportedTranslationStages(plain(response)),plain(response.translationStages));
+ for(const stage of response.translationStages)assert.equal(c.translationStage_('stage-'+stage),stage);
+ for(const area of ['village','stage-8','stage-0','stage-07','stage-7extra',null])assert.equal(c.translationStage_(area),0);
+ assert.throws(()=>c.translationReadBank_(8),/지원하지 않는/);
 });
