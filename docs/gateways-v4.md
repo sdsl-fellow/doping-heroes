@@ -1,5 +1,10 @@
 # Stage gateways v4
 
+> Asset-generation history. As of 2026-12-06, runtime Stage 8 uses the original
+> gate-city sprite (file 9), Stage 9 uses the archive sprite (file 10), and Stage 10
+> uses `public/gateways-v5/memory-transition-20261206.webp`.
+> See [current mappings and prompts](stage-topics-20261206.md).
+
 Twelve transparent sprites generated with the built-in image generation tool, one call per stage. Runtime assets: public/gateways-v4/stage-1.webp through stage-12.webp. 256×256 RGBA WebP displayed at 112×112; source transparency preserved. Combined payload 384234 bytes. World positions, interaction zones, and access logic are unchanged. Explicit gatewayImage paths replace interior-art frame reuse. Stage 1's redundant crystal overlay is removed.
 
 ## Prompt set

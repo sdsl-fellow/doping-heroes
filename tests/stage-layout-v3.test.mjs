@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {stageDefinitions} from '../src/maps.mjs';
 import {fromStoredSave,toStoredSave} from '../src/completion-save.mjs';
 test('current stage indices never convert based on an older layout marker',()=>{
- assert.deepEqual(stageDefinitions.map(s=>s.name),['결정 동굴','에너지 밴드 계곡','캐리어 습지','드리프트 협곡','확산 사막','FET 정글','BJT 오션','광전자 협곡','게이트 혁신 도시','기억의 영속성','전력 반도체 요새','첨단 패키징 공장']);
+ assert.deepEqual(stageDefinitions.map(s=>s.name),['결정 동굴','에너지 밴드 계곡','캐리어 습지','드리프트 협곡','확산 사막','FET 정글','BJT 오션','게이트 혁신 도시','기억의 영속성','기억의 전환 지대','전력 반도체 요새','첨단 패키징 공장']);
  for(let i=0;i<12;i++)for(const layout of [undefined,2,3]){
   const stored=toStoredSave({stage_layout:layout,tutorial_completed:[0],stage_completed:[i],readBooks:[i],puzzle_completed:[i],area:`stage-${i+1}`});
   assert.deepEqual(stored.stage_completed,[i]);assert.deepEqual(stored.readBooks,[i]);assert.deepEqual(stored.puzzle_completed,[i]);assert.equal(stored.area,`stage-${i+1}`);

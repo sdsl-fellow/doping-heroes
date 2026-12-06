@@ -1,5 +1,11 @@
 Doping Heroes — Character Art Credits
 
+Memory Transition Zone (2026-12-06): original AI-generated pixel-art background
+and transparent gateway created with the built-in image_gen tool for this game.
+Runtime assets: stages-v4/memory-transition-20261206.webp (1536x1024) and
+gateways-v5/memory-transition-20261206.webp (256x256 RGBA).
+Prompt and reference details: docs/stage-topics-20261206.md in the repository.
+
 Additional animal heads (2026-09-11), original PNGs under public/lpc/head/heads:
 - wolf/male/walk.png and wolf/female/walk.png: bluecarrot16, Sander Frenken (castelonia), Benjamin K. Smith (BenCreating), William.Thompsonj, Stephen Challener (Redshrike). CC-BY-SA 3.0 selected.
   https://opengameart.org/content/lpc-wolf-animation

@@ -1,5 +1,9 @@
 # Curriculum maps v3
 
+> Historical layout and migration notes. The current curriculum is documented in
+> [Stage topics — 2026-12-06](stage-topics-20261206.md). Do not execute the old
+> reset or deployment instructions below for the current theme update.
+
 | Stage | Name | Runtime asset |
 |---|---|---|
 | 1 | 결정 동굴 | ./stages/stage-1.webp |

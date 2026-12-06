@@ -1,5 +1,24 @@
 # Doping Heroes
 
+## Current stage themes — 2026-12-06
+
+Stage 7. BJT 오션 → Stage 8. 게이트 혁신 도시 → Stage 9. 기억의 영속성 →
+Stage 10. 기억의 전환 지대 → Stage 11. 전력 반도체 요새 → Stage 12. 첨단 패키징 공장.
+
+Stages 8–10 use updated map, gateway, NPC and journal presentation. Stage 10 has
+new memory-transition artwork. Stage numbers, quest IDs, rewards, saves and PIN
+authentication retain the current v25 contract. No Apps Script update or student
+data migration is required for this theme change. Stage release flags are managed
+separately in the operating sheet; this update does not publish locked stages.
+
+Lecture notes and quiz content will be prepared in a later update. Existing content
+files and Google Sheets question banks are not changed by this presentation patch.
+The current server source is `google-apps-script/Code_v25_Stage2.gs`; the sibling
+`Code.gs` is an older release. See [the change record](docs/stage-topics-20261206.md)
+for the complete stage mapping, artwork prompts and rollback instructions.
+
+The version notes below describe earlier releases and may include superseded details.
+
 ## v0.2.1 — 세미 어드벤처
 
 Player-facing branding now uses 세미 어드벤처, 모험가 and 세미 마을.
