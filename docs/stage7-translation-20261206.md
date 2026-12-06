@@ -15,7 +15,7 @@
 
 현재 게임이 사용하는 배포 ID:
 
-`AKfycbwI2uesTzwjRhwjRs2gmQYpy_55vZMLQlQF0X1YiYcv7G5V8XZ5LDgCAMEWSLkNc7RR`
+`AKfycbxC7pbPwQeNcbGJioTCVT8R8I-XAGt3dNN2AneNg0HUg7smPfHe-plZMmliHGxO5lE`
 
 코드를 저장하거나 함수만 실행해도 기존 웹 앱의 실행 버전이 바뀌지는 않습니다. 5번의 기존 배포 갱신까지 진행해야 준비 중 표시가 해제됩니다.
 
@@ -30,3 +30,11 @@ PIN·로그인·학생 저장·보상 지급 및 이미 푼 문제의 보상 중
 ## 검증
 
 전체 207개 테스트, 프로덕션 빌드 및 캐릭터 자산 검사를 통과했습니다. 실제 전달 CSV를 새 서버 파서에 입력하여 일반 5문항·번역 30문항을 검증했습니다. Stage 7 문제 시작·답안 처리·최초 보상·재제출 중복 방지·PIN 필드 보존 및 PC 접근을 확인했습니다. 이는 로컬 검증이며 운영 서버 반영 여부는 배포 후 GET 응답으로 별도 확인합니다.
+
+## 실제 연결 주소 변경 — 2026-12-06
+
+사용자가 제공한 새 배포의 공개 GET 응답에서 `ok: true`, `apiVersion: 25`, `release: v25-stage7-learning-20261206`, `translationStages: [1,2,3,4,5,6,7]`을 확인했습니다. 게임이 이전 배포 URL을 사용하고 있어 Stage 7 번역이 준비 중으로 표시됐으므로, `CLOUD_API_URL`을 위의 새 배포 ID로 변경합니다.
+
+웹 앱 주소: https://script.google.com/macros/s/AKfycbxC7pbPwQeNcbGJioTCVT8R8I-XAGt3dNN2AneNg0HUg7smPfHe-plZMmliHGxO5lE/exec
+
+이 변경은 연결 주소와 해당 회귀 검증만 수정하며, Stage 7의 학생 공개 설정을 변경하지 않습니다. 인증이 필요한 운영 시트의 문제 내용과 실제 답안 제출은 공개 GET 검증에 포함하지 않습니다.

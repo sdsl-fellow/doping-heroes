@@ -19,7 +19,7 @@ test('v25 is verified before any account request and all calls use only the new 
   await api.loadCloud('token');
   assert.deepEqual(calls.map(c=>c.method),['GET','POST','POST']);
   assert.ok(calls.every(c=>c.url===api.CLOUD_API_URL));
-  assert.match(api.CLOUD_API_URL,/AKfycbwI2uesTzwjRhwjRs2gmQYpy_55vZMLQlQF0X1YiYcv7G5V8XZ5LDgCAMEWSLkNc7RR/);
+  assert.match(api.CLOUD_API_URL,/AKfycbxC7pbPwQeNcbGJioTCVT8R8I-XAGt3dNN2AneNg0HUg7smPfHe-plZMmliHGxO5lE/);
  }finally{globalThis.fetch=previousFetch;globalThis.window=previousWindow;}
 });
 
