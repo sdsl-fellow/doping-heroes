@@ -38,7 +38,7 @@ test('PC click walks without auto-opening; a second nearby click opens',()=>{
  assert.equal(talk.includes('live.current.onTranslation()'),false);
 });
 
-test('Stage 7 PC follows live server support and opens only after reaching the terminal',()=>{
+for(const stage of [7,9,10,11])test(`Stage ${stage} PC follows live server support and opens only after reaching the terminal`,()=>{
  const source=readFileSync(new URL('../src/World.tsx',import.meta.url),'utf8');
  const start=source.indexOf('this.add.zone(pc.x,pc.y-42,120,112)');
  const handler=source.slice(start).match(/on\('pointerdown',\(\)=>\{([\s\S]*?)\}\);/)[1];
@@ -46,12 +46,12 @@ test('Stage 7 PC follows live server support and opens only after reaching the t
  const live={current:{active:true,translationStages:[1,2,3,4,5,6],onTranslation:()=>opened++,onError:message=>messages.push(message)}};
  const scene={busy:false,player:{x:768,y:210},path:[],pending:null,go(x,y,pending){this.target={x,y};this.pending=pending;},destination:{setVisible(){}}};
  const click=new Function('live','translationAvailable','area','stageProps','index',handler);
- click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
+ click.call(scene,live,translationAvailable,`stage-${stage}`,stageProps,stage-1);
  assert.equal(opened,0);assert.match(messages.at(-1),/준비 중/);assert.equal(scene.target,undefined);
- live.current.translationStages.push(7);
- click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
- assert.equal(opened,0);assert.deepEqual(scene.target,stageProps[6].pcApproach);
+ live.current.translationStages.push(stage);
+ click.call(scene,live,translationAvailable,`stage-${stage}`,stageProps,stage-1);
+ assert.equal(opened,0);assert.deepEqual(scene.target,stageProps[stage-1].pcApproach);
  scene.player=scene.target;
- click.call(scene,live,translationAvailable,'stage-7',stageProps,6);
+ click.call(scene,live,translationAvailable,`stage-${stage}`,stageProps,stage-1);
  assert.equal(opened,1);
 });

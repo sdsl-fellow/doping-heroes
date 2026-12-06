@@ -16,7 +16,7 @@ import {mapInfo,stageIndex,stageDefinitions,gatewayLocations,arrivalPoint,stageU
 import type {Save} from './save';
 import {npcLocations,adventureLocations,route,walkable,routeToGateway,stageBookPoint} from './navigation.mjs';
 import {readingSourceIds} from './reading-sources.mjs';
-import {translationAvailable} from './translation-availability.mjs';
+import {translationAvailable,translationContentStages} from './translation-availability.mjs';
 export function World({rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError}:{rootAccount:boolean;releasedStages:boolean[];translationStages:number[];character:Character;name:string;completed:number[];area:Save['area'];arrival:number|null;destination:number|null;active:boolean;onBook:()=>void;onTranslation:()=>void;onExperiment:()=>void;onMiniGame:()=>void;onBusy:(busy:boolean)=>void;onTravel:()=>void;onReleaseStage:(index:number)=>void;onRequestRelock:(index:number)=>void;onEnterStage:(index:number)=>void;onTalk:(i:number)=>void;onPosition:(x:number,y:number)=>void;onError:(text:string)=>void}){
  const root=useRef<HTMLDivElement>(null),live=useRef({rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError});live.current={rootAccount,releasedStages,translationStages,character,name,completed,area,arrival,destination,active,onTalk,onBook,onTranslation,onExperiment,onMiniGame,onBusy,onTravel,onReleaseStage,onRequestRelock,onEnterStage,onPosition,onError};
  useEffect(()=>{
@@ -113,7 +113,7 @@ export function World({rootAccount,releasedStages,translationStages,character,na
    }
    if(stage&&area!=='stage-1'){
     const {pc,experiment}=stageProps[index];
-    if(index>=1&&index<=6)this.translationLabel=this.translationPc(pc.x,pc.y,translationAvailable(area,live.current.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
+    if(translationContentStages.includes(index+1))this.translationLabel=this.translationPc(pc.x,pc.y,translationAvailable(area,live.current.translationStages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중');
     else{
     this.add.ellipse(pc.x,pc.y+4,70,20,0x8cdee4,.22).setDepth(pc.y-1);
     this.add.image(pc.x,pc.y+8,'translation-pc').setOrigin(.5,1).setDisplaySize(104,104).setDepth(pc.y);
