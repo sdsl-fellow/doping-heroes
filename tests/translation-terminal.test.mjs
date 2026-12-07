@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {route,walkable} from '../src/navigation.mjs';
 import {stageProps} from '../src/stage-props.mjs';
-import {translationAvailable} from '../src/translation-availability.mjs';
+import {translationAvailable,translationLabel,supportedTranslationStages} from '../src/translation-availability.mjs';
 
 test('Stage 1 and Stage 2 PC approaches are reachable on extended paths',()=>{
  assert.equal(walkable(1080,485,'stage-1'),true);
@@ -54,4 +54,23 @@ for(const stage of [7,9,10,11])test(`Stage ${stage} PC follows live server suppo
  scene.player=scene.target;
  click.call(scene,live,translationAvailable,`stage-${stage}`,stageProps,stage-1);
  assert.equal(opened,1);
+});
+
+test('Stage 8 explicitly has no translation activity, including after server capability refresh',()=>{
+ const stages=supportedTranslationStages({apiVersion:25,translationStages:[1,7,8,9,10,11,12]});
+ assert.equal(stages.includes(8),false);
+ for(const advertised of [[],stages,[8]]){
+  assert.equal(translationAvailable('stage-8',advertised),false);
+  assert.equal(translationLabel('stage-8',advertised),'원서 번역 퀴즈 · 없음');
+ }
+ assert.equal(translationLabel('stage-9',[]),'원서 번역 퀴즈 · 준비 중');
+ assert.equal(translationLabel('stage-9',[9]),'원서 번역 퀴즈');
+ const source=readFileSync(new URL('../src/World.tsx',import.meta.url),'utf8');
+ const start=source.indexOf('this.add.zone(pc.x,pc.y-42,120,112)');
+ const handler=source.slice(start).match(/on\('pointerdown',\(\)=>\{([\s\S]*?)\}\);/)[1];
+ const messages=[];
+ const live={current:{active:true,translationStages:[8],onTranslation:()=>assert.fail('Translation must not open'),onError:message=>messages.push(message)}};
+ const scene={busy:false,player:{...stageProps[7].pcApproach},go:()=>assert.fail('No translation navigation needed')};
+ new Function('live','translationAvailable','area','stageProps','index',handler).call(scene,live,translationAvailable,'stage-8',stageProps,7);
+ assert.match(messages[0],/한국어.*없습니다/);
 });

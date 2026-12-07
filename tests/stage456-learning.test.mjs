@@ -43,8 +43,8 @@ test('Stage 4–6 book inventory, reading rewards and legacy saves stay in agree
  assert.ok(sources.every(s=>s.pages.every(p=>p.text.trim()&&p.note.includes('PDF ')&&p.label===s.label)));
 });
 
-test('Stage 4–5 clear and unlock the next stage without an experiment; FET still requires one',()=>{
- for(const index of [3,4,5]){
+test('Stages 4, 5 and 8 clear without an experiment; FET still requires one',()=>{
+ for(const index of [3,4,5,7]){
   let save=recordStageQuiz(initial(index),index,{dose:1e15,coins:30});
   save=fromStoredSave(toStoredSave(save));
   assert.equal(stageQuizDone(save,index),true);

@@ -26,10 +26,10 @@ function modules(react={}){
  };
  return load;
 }
-const allSources=[...plain(modules()('stage7-reading').stage7ReadingSources),...plain(modules()('stage9-11-reading').stage9to11ReadingSources)];
+const allSources=[...plain(modules()('stage7-reading').stage7ReadingSources),...plain(modules()('stage8-reading').stage8ReadingSources),...plain(modules()('stage9-11-reading').stage9to11ReadingSources)];
 const initial=(stage=7)=>({completed:[0,1,2,...maps.stageDefinitions.slice(0,stage-1).map(s=>s.questId)],puzzle_completed:[],readBooks:[],purchased:[],doping:1e17,coins:30,type:'n',area:`stage-${stage}`});
 
-for(const [stage,lengths] of [[7,[8,8,8]],[9,[8,8]],[10,[8,10]],[11,[10]]]){
+for(const [stage,lengths] of [[7,[8,8,8]],[8,[14]],[9,[8,8]],[10,[8,10]],[11,[10]]]){
 const index=stage-1,sources=allSources.filter(source=>source.stage===stage);
 
 test(`Stage ${stage} reading inventory and map books match the lecture sources`,()=>{
@@ -38,7 +38,7 @@ test(`Stage ${stage} reading inventory and map books match the lecture sources`,
  assert.ok(sources.every(s=>s.stage===stage&&s.pages.every(p=>p.title.trim()&&p.text.trim()&&p.note.includes('PDF ')&&p.label===s.label)));
  const {lecturePages}=modules()('StageBook');
  assert.deepEqual(plain(lecturePages[index]),sources.flatMap(s=>s.pages));
- assert.match(lecturePages[7][0].note,/추후/);
+ assert.match(lecturePages[11][0].note,/추후/);
 });
 
 test(`Stage ${stage} book selection, all pages and completion callbacks use the selected source`,()=>{

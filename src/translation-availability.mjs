@@ -6,3 +6,5 @@ export function supportedTranslationStages(response){
   ...(response?.translationStages??[]).filter(stage=>translationContentStages.includes(stage))])];
 }
 export const translationAvailable=(area,stages)=>translationContentStages.some(stage=>area===`stage-${stage}`&&stages.includes(stage));
+// Stage 8 uses a Korean lecture and intentionally has no translation activity.
+export const translationLabel=(area,stages)=>area==='stage-8'?'원서 번역 퀴즈 · 없음':translationAvailable(area,stages)?'원서 번역 퀴즈':'원서 번역 퀴즈 · 준비 중';

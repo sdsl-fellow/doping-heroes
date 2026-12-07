@@ -6,7 +6,7 @@ const topicUpdates:Record<number,{name:string;title:string;question:string;optio
  13:{name:'정글의 모스',title:'전계로 여는 길',question:'MOS 구조에서 절연막을 사이에 둔 게이트 전압의 주요 역할은?',options:['표면의 전하 분포를 조절한다','Si 원자핵을 제거한다','항상 게이트에 큰 직류를 흘린다'],answer:0,explanation:'게이트 전계는 반도체 표면의 축적·공핍·반전 상태를 조절합니다. 이상적인 절연막에는 직류가 흐르지 않습니다.'},
  6:{name:'기억의 메모',title:'전원 너머의 기억',question:'SRAM, DRAM, Flash 중 전원 제거 후에도 정보를 유지하도록 설계된 메모리는?',options:['SRAM','DRAM','Flash'],answer:2,explanation:'Flash는 비휘발성 메모리입니다. SRAM과 DRAM은 정보를 유지하려면 전원이 필요하며, SRAM의 static은 전원 제거 후의 보존을 뜻하지 않습니다.'},
  9:{name:'전환의 스위치',title:'저장 상태의 전환',question:'강의의 PCM에서 높은 저항 상태와 낮은 저항 상태를 구분하는 물리적 차이는?',options:['비정질과 결정질의 차이','두 자성층의 상대 방향','floating gate의 전자 수'],answer:0,explanation:'PCM은 비정질의 높은 저항과 결정질의 낮은 저항을 이용합니다. MRAM의 자화 방향이나 Flash의 저장 전하와 구분합니다.'},
- 11:{name:'빛의 포토',title:'빛을 전류로',question:'포토다이오드에서 흡수된 빛이 전류 신호를 만드는 데 이용되는 과정은?',options:['광흡수에 따른 전자·정공 생성','원자핵의 분열','기판의 기계적 회전'],answer:0,explanation:'반도체가 적절한 에너지의 광자를 흡수하면 전자·정공 쌍이 생성될 수 있습니다. 생성된 캐리어를 수집하여 광신호를 전기신호로 바꿉니다.'},
+ 11:{name:'도시의 게이티',title:'게이트 혁신 도시 탐험',question:'CFET에서 평면 면적을 줄이는 핵심적인 소자 배치는?',options:['NMOS와 PMOS를 수직으로 적층한다','NMOS와 PMOS를 평면에서 더 멀리 배치한다','같은 소자의 게이트 길이를 늘린다'],answer:0,explanation:'CFET은 상보적인 NMOS와 PMOS를 수직으로 배치하여 footprint를 줄입니다. 한 트랜지스터 안의 nanosheet 채널 적층과 구분합니다.'},
  12:{name:'공장의 패키',title:'칩을 연결하는 기술',question:'반도체 패키징의 주요 역할로 가장 적절한 것은?',options:['칩 사이의 모든 연결 제거','칩 보호·전기적 연결·열 방출 지원','반도체의 원자번호 변경'],answer:1,explanation:'패키징은 칩을 보호하고 외부와 연결하며 열을 방출하도록 돕습니다. 첨단 패키징은 여러 칩의 고밀도 연결과 적층도 지원합니다.'}
 };
 export const weeklyQuests=[
