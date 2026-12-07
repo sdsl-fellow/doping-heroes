@@ -21,7 +21,7 @@
 5. 현재 웹 앱 URL을 열어 `release`가 `v25-stage9-11-learning-20261206`, `translationStages`가 `[1,2,3,4,5,6,7,9,10,11]`인지 확인한 뒤 게임을 새로고침합니다.
 
 현재 게임 연결 URL:
-https://script.google.com/macros/s/AKfycbxC7pbPwQeNcbGJioTCVT8R8I-XAGt3dNN2AneNg0HUg7smPfHe-plZMmliHGxO5lE/exec
+https://script.google.com/macros/s/AKfycbxlecY-agYeFQRcAhdbGyYfzw613mWEiik7vUUFfxs4zB2TEJ-FFLpfLtxiYXHcMo1P/exec
 
 새 배포를 별도로 만들어 URL이 달라졌다면 게임의 연결 주소도 바꿔야 합니다. 이 절차에서는 기존 URL 유지가 권장됩니다.
 
@@ -34,3 +34,11 @@ Stage 8과 12의 학습 콘텐츠는 이번 작업 범위에 포함하지 않습
 로컬 검증은 자료별 44장 이동·완독, 지도 책 수, 저장 형식 왕복, 완독 중복 보상 방지, 번역 문제 출제·오답·최초 정답·재제출 처리, PIN 필드 보존, PC 접근 경로와 서버 지원 여부를 포함합니다. 실제 전달 CSV를 현재 서버 파서에 입력해 문항 수와 형식을 확인합니다. 운영 계정의 로그인·시트 입력·실제 답안 제출 확인과는 구분합니다.
 
 직전 게임 커밋: `f4007d8b617d5e66bacadf4a42f7bd733cbb9aba`. 게임 코드 복구와 Apps Script 배포 버전 복구는 각각 관리합니다.
+
+## 실제 연결 주소 변경 — 2026-12-07
+
+사용자가 제공한 새 웹 앱 주소의 공개 GET 응답에서 `ok: true`, `apiVersion: 25`, `item_schema: 3`, `stage_layout: 3`, `release: v25-stage9-11-learning-20261206`, `translationStages: [1,2,3,4,5,6,7,9,10,11]`을 확인했습니다. 기존 게임은 Stage 7 버전의 이전 배포 주소를 참조하여 Stage 9–11 번역 PC를 준비 중으로 표시하고 있었습니다.
+
+`CLOUD_API_URL`과 기존 연결 검증을 새 주소로 갱신합니다. 변경 직전 복구 기준은 `22065cd4b776d55e7b663b6d8f2058dd29bb8cab`입니다. PIN·로그인·저장·보상 로직은 수정하지 않습니다. 실제 계정으로 문제를 제출하거나 학생 데이터를 변경하지 않습니다.
+
+확인 시점에 Stage 1–8은 공개, Stage 9–12는 비공개입니다. 콘텐츠 지원과 관문 공개는 별도이며, 이 연결 주소 변경은 공개 설정을 바꾸지 않습니다.
