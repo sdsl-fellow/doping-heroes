@@ -3,7 +3,7 @@ import type {Save} from './save';
 import {normalizeItemSave,toCloudItemSave} from './item-save.mjs';
 import {fromStoredSave,toStoredSave} from './completion-save.mjs';
 
-export const CLOUD_API_URL='https://script.google.com/macros/s/AKfycbxlecY-agYeFQRcAhdbGyYfzw613mWEiik7vUUFfxs4zB2TEJ-FFLpfLtxiYXHcMo1P/exec';
+export const CLOUD_API_URL='https://script.google.com/macros/s/AKfycbwCOnyLFGNTq0IRTWK4xIzyCM4W-Z2vx2aPxpqKIbR5H-vv5DmBQTNGc84GE83DszEE/exec';
 const CLOUD_AUTH_KEY='doping-heroes:cloud-auth:v1';
 
 export type CloudSession={studentId:string;token:string;revision:number};

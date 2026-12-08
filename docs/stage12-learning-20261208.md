@@ -25,9 +25,9 @@
 5. 기존 웹 앱 URL의 GET 응답에서 `release: v25-stage12-learning-20261208`, `translationStages: [1,2,3,4,5,6,7,9,10,11,12]`를 확인한 다음 게임을 새로고침합니다. Stage 8의 번역 활동 제외는 유지합니다.
 
 현재 게임 연결 URL:
-https://script.google.com/macros/s/AKfycbxlecY-agYeFQRcAhdbGyYfzw613mWEiik7vUUFfxs4zB2TEJ-FFLpfLtxiYXHcMo1P/exec
+https://script.google.com/macros/s/AKfycbwCOnyLFGNTq0IRTWK4xIzyCM4W-Z2vx2aPxpqKIbR5H-vv5DmBQTNGc84GE83DszEE/exec
 
-확인 시점의 운영 서버는 `v25-stage9-11-learning-20261206`이며 Stage 12 번역은 지원 목록에 없습니다. 프런트엔드는 서버가 실제 지원을 알린 뒤 번역 PC를 활성화합니다. 따라서 위 서버 배포 전에는 준비 중 표시가 유지됩니다. 새 배포를 별도로 만들어 URL이 달라졌다면 게임 연결 주소도 수정해야 합니다.
+2026-12-08 사용자가 새 배포 URL을 제공했습니다. 해당 주소의 공개 GET 응답에서 `ok: true`, `apiVersion: 25`, `item_schema: 3`, `stage_layout: 3`, `release: v25-stage12-learning-20261208` 및 Stage 12가 포함된 번역 지원 목록을 확인했습니다. 게임 연결 주소를 이 새 URL로 갱신합니다. 프런트엔드는 이 응답을 받아 Stage 12 번역 PC를 활성화합니다. 이후 URL이 다시 바뀐다면 게임 연결 주소도 갱신해야 합니다.
 
 ## 클리어·공개·기존 기록
 
@@ -59,3 +59,7 @@ https://script.google.com/macros/s/AKfycbxlecY-agYeFQRcAhdbGyYfzw613mWEiik7vUUFf
 로컬 검증 결과: 전체 233개 테스트 통과, 프로덕션 빌드 통과, 필수 캐릭터 에셋 검증 통과. 전달 CSV 15문항의 모든 정답·오답 선택지를 서버 함수에 입력하고, 일반 퀴즈 전체 완료 보상 1회·번역 재정답 0회·PIN 보존·1e21 상한을 확인했습니다. 브라우저에서 실제 학생 계정으로 플레이한 결과를 뜻하지 않습니다.
 
 복구는 위 기준 커밋으로 게임을 되돌리고, Apps Script는 배포 관리에서 이전 버전으로 되돌리는 방식입니다. 문제가 문항에만 있다면 해당 학습 탭을 이전 데이터로 복구하면 됩니다.
+
+## 새 서버 연결 — 2026-12-08
+
+연결 변경 직전 복구 기준은 `5b6a6fe6263f7355cf817b3cd4928ea11d03e565`입니다. 이번 변경은 API 주소와 그 주소를 검사하는 테스트, 이 문서만 갱신합니다. 번역 지원은 확인했으며, 조회 시 Stage 12 관문 공개 플래그는 여전히 false입니다. 번역 PC 지원과 학생의 스테이지 입장 공개 설정은 별도입니다. 학생 데이터·PIN·공개 플래그에 쓰기 요청을 보내지 않았고, 실제 학생 계정으로 문제를 제출하지 않았습니다.
