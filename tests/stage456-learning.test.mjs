@@ -43,8 +43,8 @@ test('Stage 4–6 book inventory, reading rewards and legacy saves stay in agree
  assert.ok(sources.every(s=>s.pages.every(p=>p.text.trim()&&p.note.includes('PDF ')&&p.label===s.label)));
 });
 
-test('Stages 4, 5 and 8 clear without an experiment; FET still requires one',()=>{
- for(const index of [3,4,5,7]){
+test('Stages 4, 5, 8 and 12 clear without an experiment; FET still requires one',()=>{
+ for(const index of [3,4,5,7,11]){
   let save=recordStageQuiz(initial(index),index,{dose:1e15,coins:30});
   save=fromStoredSave(toStoredSave(save));
   assert.equal(stageQuizDone(save,index),true);
@@ -53,7 +53,7 @@ test('Stages 4, 5 and 8 clear without an experiment; FET still requires one',()=
   else assert.deepEqual(missingStageExperiments(save,index),[]);
   const done=fromStoredSave(toStoredSave(grantReward(save,quest,()=>0)));
   assert.ok(done.completed.includes(quest.id));assert.equal(done.coins,60);
-  assert.equal(stageUnlocked(done.completed,index+1),true);
+  assert.equal(stageUnlocked(done.completed,index+1),index+1<12);
   assert.equal(grantReward(done,quest),done);
  }
 });
@@ -61,7 +61,7 @@ test('Stages 4, 5 and 8 clear without an experiment; FET still requires one',()=
 test('new translation panels follow deployed server capabilities and PCs are reachable',()=>{
  assert.deepEqual(supportedTranslationStages({apiVersion:25,translationStages:[1,2,3]}),[1,2,3]);
  const stages=supportedTranslationStages({apiVersion:25,translationStages:[1,2,3,4,5,6,7,8,9,10,11,12,4,'5','9']});
- assert.deepEqual(stages,[1,2,3,4,5,6,7,9,10,11]);
+ assert.deepEqual(stages,[1,2,3,4,5,6,7,9,10,11,12]);
  assert.equal(translationAvailable('stage-7',stages),true);
  assert.equal(translationAvailable('stage-8',stages),false);
  assert.equal(translationAvailable('stage-7',supportedTranslationStages({apiVersion:25,translationStages:[1,2,3,4,5,6]})),false);
@@ -69,7 +69,7 @@ test('new translation panels follow deployed server capabilities and PCs are rea
  let expression;function visit(node){if(ts.isJsxExpression(node)&&node.expression?.getText(tree).startsWith("panel==='translation'&&"))expression=node.expression.getText(tree);ts.forEachChild(node,visit);}visit(tree);
  assert.ok(expression);
  const code=ts.transpileModule('result=('+expression+');',{compilerOptions:{jsx:ts.JsxEmit.React}}).outputText;
- for(const number of [4,5,6,7,9,10,11]){
+ for(const number of [4,5,6,7,9,10,11,12]){
   const quiz=()=>{},context={panel:'translation',area:`stage-${number}`,translationStages:stages,translationAvailable,TranslationQuiz:quiz,requestTranslation(){},setTranslationBusy(){},React:{createElement:type=>({type})}};
   vm.runInNewContext(code,context);assert.equal(context.result.type,quiz);
   context.translationStages=[1,2,3];vm.runInNewContext(code,context);assert.equal(context.result,false);
@@ -79,7 +79,7 @@ test('new translation panels follow deployed server capabilities and PCs are rea
  }
 });
 
-for(const stage of [4,5,6,7,9,10,11])test(`Stage ${stage} translations use their own bank, preserve PIN and pay a solved ID only once`,()=>{
+for(const stage of [4,5,6,7,9,10,11,12])test(`Stage ${stage} translations use their own bank, preserve PIN and pay a solved ID only once`,()=>{
  const c=app(),stageBank=bank.map((q,i)=>({...q,questionId:`STAGE-${stage}-FIXTURE-${i}`,stage}));
  let tab;c.learningRows_=name=>{tab=name;return stageBank;};
  assert.equal(c.translationReadBank_(stage).length,bank.length);assert.equal(tab,`Translation_${String(stage).padStart(2,'0')}`);
@@ -113,7 +113,7 @@ test('Stage 4–6 setup reads six banks and clears all supported translation cac
  const result=c.setupStage456Learning();
  assert.deepEqual(read,['quiz-4','translation-4','quiz-5','translation-5','quiz-6','translation-6']);
  assert.match(result,/Stage 6 일반 5개·번역 30개/);
- for(const stage of [1,2,3,4,5,6,7,9,10,11])assert.ok(removed.includes('translation-bank-v16:content:'+stage));
+ for(const stage of [1,2,3,4,5,6,7,9,10,11,12])assert.ok(removed.includes('translation-bank-v16:content:'+stage));
 });
 
 test('Stage 7 setup validates private banks and clears its caches without writing any sheet',()=>{
@@ -132,17 +132,17 @@ test('Stage 7 setup validates private banks and clears its caches without writin
  assert.throws(()=>c.setupStage7Learning(),/Quiz_07/);
 });
 
-test('server advertises authored stages while Stage 8, Stage 12 and invalid areas remain unsupported',()=>{
+test('server advertises authored stages while Stage 8 and invalid areas remain unsupported',()=>{
  const c=app();
  c.jsonOutput_=value=>value;c.readStages_=()=>Array(12).fill(false);c.koreaTimestamp_=()=> '2026-12-06T23:00:00+09:00';
  const response=c.doGet();
- assert.equal(response.release,'v25-stage9-11-learning-20261206');
- assert.deepEqual(plain(response.translationStages),[1,2,3,4,5,6,7,9,10,11]);
+ assert.equal(response.release,'v25-stage12-learning-20261208');
+ assert.deepEqual(plain(response.translationStages),[1,2,3,4,5,6,7,9,10,11,12]);
  assert.deepEqual(supportedTranslationStages(plain(response)),plain(response.translationStages));
  for(const stage of response.translationStages)assert.equal(c.translationStage_('stage-'+stage),stage);
- for(const area of ['village','stage-8','stage-12','stage-0','stage-07','stage-09','stage-11extra',null])assert.equal(c.translationStage_(area),0);
+ for(const area of ['village','stage-8','stage-13','stage-0','stage-07','stage-09','stage-11extra',null])assert.equal(c.translationStage_(area),0);
  assert.throws(()=>c.translationReadBank_(8),/지원하지 않는/);
- assert.throws(()=>c.translationReadBank_(12),/지원하지 않는/);
+ assert.throws(()=>c.translationReadBank_(13),/지원하지 않는/);
 });
 
 test('Stage 9–11 setup verifies all six banks and counts without touching any student or release row',()=>{
@@ -161,4 +161,22 @@ test('Stage 9–11 setup verifies all six banks and counts without touching any 
  assert.throws(()=>c.setupStage9To11Learning(),/Translation_09/);
  c.learningQuizBank_=()=>Array(6).fill({});
  assert.throws(()=>c.setupStage9To11Learning(),/Quiz_09/);
+});
+
+test('Stage 12 setup validates both imports and term/sentence balance without writing any sheet',()=>{
+ const c=app(),reads=[],removed=[];
+ c.PropertiesService={getScriptProperties:()=>({getProperty:()=> 'content'})};
+ c.CacheService={getScriptCache:()=>({remove:key=>removed.push(key)})};
+ c.learningQuizBank_=stage=>{reads.push(['quiz',stage]);return Array(5).fill({});};
+ c.translationReadBank_=stage=>{reads.push(['translation',stage]);return Array.from({length:10},(_,i)=>({kind:i<4?'term':'sentence'}));};
+ assert.match(c.setupStage12Learning(),/Stage 12 일반 5개·번역 10개/);
+ assert.deepEqual(reads,[['quiz',12],['translation',12]]);
+ assert.ok(removed.includes('translation-bank-v16:content:12'));
+ assert.ok(removed.includes('learning-v25-fet6:content:quiz-12'));
+ c.translationReadBank_=()=>Array(10).fill({kind:'sentence'});
+ assert.throws(()=>c.setupStage12Learning(),/용어 4개와 문장 6개/);
+ c.translationReadBank_=()=>[];
+ assert.throws(()=>c.setupStage12Learning(),/Translation_12/);
+ c.learningQuizBank_=()=>Array(6).fill({});
+ assert.throws(()=>c.setupStage12Learning(),/Quiz_12/);
 });

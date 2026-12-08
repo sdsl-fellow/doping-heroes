@@ -10,8 +10,9 @@ import {stage456ReadingSources} from './stage456-reading';
 import {stage7ReadingSources} from './stage7-reading';
 import {stage8ReadingSources} from './stage8-reading';
 import {stage9to11ReadingSources} from './stage9-11-reading';
+import {stage12ReadingSources} from './stage12-reading';
 
-const laterReadingSources=[...stage456ReadingSources,...stage7ReadingSources,...stage8ReadingSources,...stage9to11ReadingSources];
+const laterReadingSources=[...stage456ReadingSources,...stage7ReadingSources,...stage8ReadingSources,...stage9to11ReadingSources,...stage12ReadingSources];
 
 // Render scientific indices as semantic subscripts, including adjacent factors
 // such as NcNv, qDn and derivatives such as dFn/dx. Never interpret source HTML.

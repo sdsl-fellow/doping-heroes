@@ -6,8 +6,8 @@
  */
 
 const API_VERSION = 25;
-const RELEASE_LABEL = 'v25-stage9-11-learning-20261206';
-const TRANSLATION_STAGES = [1,2,3,4,5,6,7,9,10,11];
+const RELEASE_LABEL = 'v25-stage12-learning-20261208';
+const TRANSLATION_STAGES = [1,2,3,4,5,6,7,9,10,11,12];
 const ROOT_STUDENT_ID = typeof PropertiesService==='undefined'?'':(PropertiesService.getScriptProperties().getProperty('ROOT_STUDENT_ID')||'');
 const ROOT_NAME = typeof PropertiesService==='undefined'?'관리자':(PropertiesService.getScriptProperties().getProperty('ROOT_NAME')||'관리자');
 const ROSTER_SHEET = 'Roster';
@@ -1004,7 +1004,7 @@ function resetAllLearningProgress() {
   } finally { lock.releaseLock(); }
 }
 
-/** Stage 1–7 and 9–11 translation quizzes from private learning-content sheets. */
+/** Stage 1–7 and 9–12 translation quizzes from private learning-content sheets. */
 const TRANSLATION_HEADERS = ['questionId','stage','kind','english','optionA','optionB','optionC','optionD','correctOption','explanation','sourceId','sourceTitle','sourcePage','active','rewardDose','rewardCoins'];
 
 // Run from the editor after replacing Code.gs. Existing IDs/edits are never overwritten.
@@ -1056,6 +1056,15 @@ function setupStage9To11Learning(){
   return 'Stage '+stage+' 일반 '+quiz.length+'개·번역 '+translation.length+'개';
  });
  return summary.join(' / ')+' 확인 완료. 기존 학생·PIN·진행 기록과 공개 설정은 변경하지 않았습니다. 기존 웹 앱을 새 버전으로 배포하세요.';
+}
+// Validate the Stage 12 import only; never write student, PIN or release rows.
+function setupStage12Learning(){
+ clearLearningContentCache();
+ const quiz=learningQuizBank_(12),translation=translationReadBank_(12);
+ if(quiz.length!==5)throw apiError_('CONTENT_COUNT','Quiz_12의 활성 일반 퀴즈는 5개여야 합니다. 현재 '+quiz.length+'개입니다.');
+ if(translation.length!==10)throw apiError_('TRANSLATION_COUNT','Translation_12의 활성 번역 퀴즈는 10개여야 합니다. 현재 '+translation.length+'개입니다.');
+ if(translation.filter(q=>q.kind==='term').length!==4||translation.filter(q=>q.kind==='sentence').length!==6)throw apiError_('TRANSLATION_COUNT','Translation_12는 용어 4개와 문장 6개로 구성되어야 합니다.');
+ return 'Stage 12 일반 5개·번역 10개 확인 완료. 기존 학생·PIN·진행 기록과 공개 설정은 변경하지 않았습니다. 기존 웹 앱을 새 버전으로 배포하세요.';
 }
 function translationHeaderCheck_(sheet){
   if(JSON.stringify(sheet.getRange(1,1,1,TRANSLATION_HEADERS.length).getValues()[0])!==JSON.stringify(TRANSLATION_HEADERS))throw apiError_('TRANSLATION_SCHEMA','TranslationQuestions의 열 이름과 순서를 확인하세요.');

@@ -38,7 +38,7 @@ test('PC click walks without auto-opening; a second nearby click opens',()=>{
  assert.equal(talk.includes('live.current.onTranslation()'),false);
 });
 
-for(const stage of [7,9,10,11])test(`Stage ${stage} PC follows live server support and opens only after reaching the terminal`,()=>{
+for(const stage of [7,9,10,11,12])test(`Stage ${stage} PC follows live server support and opens only after reaching the terminal`,()=>{
  const source=readFileSync(new URL('../src/World.tsx',import.meta.url),'utf8');
  const start=source.indexOf('this.add.zone(pc.x,pc.y-42,120,112)');
  const handler=source.slice(start).match(/on\('pointerdown',\(\)=>\{([\s\S]*?)\}\);/)[1];
